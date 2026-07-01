@@ -1,0 +1,69 @@
+# ==============================================================================
+# Model Architectures Configuration
+# ==============================================================================
+
+# Input channel settings based on selected sensor modalities
+# LISS-IV = 3 (Green, Red, NIR)
+# Sentinel-1 = 2 (VV, VH)
+# Sentinel-2 = 4 (e.g., Blue, Green, Red, SWIR1)
+# DEM = 1
+# Temporal Reference = 3 (historical LISS-IV)
+modalities:
+  liss4_channels: 3
+  s1_channels: 2
+  s2_channels: 4
+  dem_channels: 1
+  temporal_channels: 3
+
+# ------------------------------------------------------------------------------
+# Generative Adversarial Network (Pix2PixHD / ST-GAN) Configuration
+# ------------------------------------------------------------------------------
+gan:
+  name: "spatio_temporal_gan"
+  generator:
+    input_channels: 3        # Cloudy LISS-IV
+    auxiliary_channels: 6    # Sentinel-1 (2) + DEM (1) + Temporal LISS-IV (3)
+    out_channels: 3          # Reconstructed Cloud-Free LISS-IV
+    num_downsamples: 4       # Number of downsampling steps in encoder
+    num_residual_blocks: 9   # Bottleneck ResBlocks
+    hidden_dim: 64           # Initial feature dimension
+    norm_type: "instance"    # instance, batch, layer
+  discriminator:
+    input_channels: 12       # Real/Fake LISS-IV (3) stacked with inputs (3 LISS4 + 6 aux)
+    num_scales: 2            # Multi-scale discriminator scales (Pix2PixHD style)
+    num_layers: 4            # Layers in PatchGAN discriminator
+    hidden_dim: 64           # Initial discriminator dimension
+    norm_type: "instance"
+
+# ------------------------------------------------------------------------------
+# Diffusion Model (Spatio-Temporal Conditional UNet) Configuration
+# ------------------------------------------------------------------------------
+diffusion:
+  name: "conditional_diffusion_unet"
+  unet:
+    input_channels: 3        # Noisy LISS-IV
+    auxiliary_channels: 6    # Sentinel-1 (2) + DEM (1) + Temporal LISS-IV (3)
+    out_channels: 3          # Denoised prediction
+    time_emb_dim: 256        # Time embedding vector dimension
+    base_dim: 64             # Initial feature channels
+    channel_multipliers: [1, 2, 4, 8]  # Channels per down/up block (64, 128, 256, 512)
+    num_res_blocks: 2        # ResBlocks per resolution level
+    attention_resolutions: [16, 32] # Resolution scales where self-attention is applied
+    dropout: 0.1
+
+# ------------------------------------------------------------------------------
+# Vision Transformer (Masked Autoencoder - MAE) Configuration
+# ------------------------------------------------------------------------------
+transformer:
+  name: "geospatial_vit_mae"
+  mae:
+    patch_size: 16           # Spatial dimensions of patch token (16x16 pixels)
+    input_channels: 9        # Input channels (LISS-IV + AUX)
+    embed_dim: 768           # Encoder embedding dimension (ViT-Base standard)
+    depth: 12                # Number of Transformer blocks in Encoder
+    num_heads: 12            # Attention heads in Encoder
+    decoder_embed_dim: 512   # Decoder embedding dimension
+    decoder_depth: 4         # Number of Transformer blocks in Decoder
+    decoder_num_heads: 8     # Attention heads in Decoder
+    mlp_ratio: 4.0           # MLP expansion ratio
+    mask_ratio: 0.75         # Default spatial token masking ratio for training

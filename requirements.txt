@@ -1,0 +1,39 @@
+# Generative AI Framework for Automated Cloud Removal and Surface Reconstruction in LISS-IV Satellite Imagery
+# Python Dependencies (Placeholder Configuration for ML and API Services)
+
+# Core & Web APIs
+fastapi>=0.110.0
+uvicorn>=0.28.0
+pydantic>=2.6.0
+python-multipart>=0.0.9
+
+# Deep Learning Frameworks
+torch>=2.2.0
+torchvision>=0.17.0
+torchaudio>=2.2.0
+
+# Hugging Face & Diffusion Models
+transformers>=4.38.0
+diffusers>=0.26.0
+accelerate>=0.27.0
+timm>=0.9.12
+
+# Geospatial & Raster Data Processing
+rasterio>=1.3.9
+# gdal>=3.8.4  # Note: Requires system-level libgdal installation
+numpy>=1.26.0
+opencv-python>=4.9.0
+scikit-image>=0.22.0
+albumentations>=1.4.0
+
+# Utilities & Scientific Computing
+scipy>=1.12.0
+matplotlib>=3.8.0
+pandas>=2.2.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+
+# Experiment Tracking & MLOps
+mlflow>=2.11.0
+tensorboard>=2.16.0
+pytest>=8.0.0

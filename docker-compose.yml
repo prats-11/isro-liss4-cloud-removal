@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Unified LISS-IV Cloud Removal Framework Service (React + FastAPI)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: isro-cloud-removal-framework
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./datasets:/app/datasets
+      - ./models:/app/models
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+    environment:
+      - NODE_ENV=production
+      - ENV=production
+      - PORT=3000
+      - CUDA_VISIBLE_DEVICES=0
+    # Enable NVIDIA GPU support inside the container (if NVIDIA Container Toolkit is installed)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped

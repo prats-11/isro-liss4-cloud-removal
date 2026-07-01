@@ -1,0 +1,90 @@
+# ==============================================================================
+# PyTorch Dataset and Training Pipeline Configuration
+# ==============================================================================
+
+dataset:
+  name: "isro_liss4_cloud_removal_dataset"
+  patch_size: 512
+  cache_in_memory: false
+  use_sentinel1: true
+  use_sentinel2: false
+  use_dem: true
+  use_temporal: true
+
+split:
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  seed: 42
+  stratify_by_cloud_cover: true
+
+augmentations:
+  horizontal_flip_prob: 0.5
+  vertical_flip_prob: 0.5
+  random_rotate_90_prob: 0.5
+  spectral_jitter:
+    enabled: true
+    brightness: 0.1
+    contrast: 0.1
+    p: 0.3
+  elastic_transform_prob: 0.2
+
+dataloader:
+  batch_size: 4
+  num_workers: 4
+  shuffle_train: true
+  pin_memory: true
+  drop_last: true
+
+training:
+  epochs: 100
+  learning_rate: 0.0002
+  weight_decay: 0.0001
+  optimizer: "adamw"             # adam, adamw, sgd
+  momentum: 0.9                 # for sgd
+  scheduler: "cosine"           # step, cosine, plateau, none
+  step_size: 30                 # for step scheduler
+  gamma: 0.1                    # for step/plateau scheduler
+  patience: 10                  # for early stopping and plateau scheduler
+  min_lr: 1e-6                  # for cosine/plateau scheduler
+  
+  # Advanced performance flags
+  use_amp: true                 # Automatic Mixed Precision
+  grad_accum_steps: 2           # Gradient accumulation steps
+  grad_clip_norm: 1.0           # Gradient clipping norm limit
+  
+  # Checkpointing
+  checkpoint_dir: "checkpoints"
+  checkpoint_interval: 5        # save every N epochs
+  save_best_only: true
+  resume_from: ""               # path to .pth checkpoint to resume training
+  
+  # Early Stopping
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.0001
+    monitor: "val_loss"         # metric to monitor: val_loss, val_psnr, etc.
+  
+  # Logging
+  logging:
+    tensorboard:
+      enabled: true
+      log_dir: "logs/tensorboard"
+    mlflow:
+      enabled: false
+      tracking_uri: "logs/mlflow"
+      experiment_name: "isro_liss4_cloud_removal"
+    log_interval: 10            # print logs every N steps
+
+evaluation:
+  results_dir: "evaluation_results"
+  save_qualitative: true
+  qualitative_count: 5          # Number of validation samples to save comparison grids
+  metrics:
+    - "psnr"
+    - "ssim"
+    - "mae"
+    - "rmse"
+    - "cloud_removal_accuracy"  # Accuracy of cloud reconstruction
+

@@ -1,0 +1,50 @@
+# ==============================================================================
+# Geospatial Preprocessing and Cloud Masking Configuration
+# ==============================================================================
+
+pipeline:
+  name: "isro_liss4_preproc_pipeline"
+  verbose: true
+
+# Directories for multi-modal datasets
+directories:
+  raw_liss4: "datasets/raw"
+  processed: "datasets/processed"
+  masks: "datasets/masks"
+  sentinel1: "datasets/sentinel1"
+  sentinel2: "datasets/sentinel2"
+  dem: "datasets/dem"
+  temporal: "datasets/temporal"
+
+# LISS-IV spectral band designations (typically Green, Red, NIR)
+liss4_bands:
+  green: 1
+  red: 2
+  nir: 3
+
+# Spatial properties for resampling and alignment
+spatial:
+  target_crs: "EPSG:32643" # Default UTM Zone 43N (common for India coverage)
+  target_resolution: 5.8  # LISS-IV native pixel resolution in meters
+  resampling_method: "bilinear" # bilinear, cubic, nearest
+
+# Sliding window tiling parameters
+tiling:
+  tile_size: 512          # Dimension of square tiles (512x512)
+  stride: 256             # Stride for overlapping tiles during training (50% overlap)
+  padding: true           # Enable padding for edge tiles
+  nodata_threshold: 0.1   # Exclude tiles containing more than 10% no-data values
+
+# Thresholds for automated rule-based cloud and shadow masking
+cloud_masking:
+  # LISS-IV specific heuristics
+  brightness_threshold: 0.35   # Normalized threshold for thick clouds
+  thin_cloud_threshold: 0.22   # Threshold for cirrus/thin cloud identification
+  nir_shadow_threshold: 0.12   # Max reflectance in NIR for shadow detection
+  shadow_dilation_pixels: 5    # Dilation buffer to expand shadow boundaries
+  cloud_dilation_pixels: 3     # Dilation buffer to expand cloud boundaries
+
+validation:
+  max_nodata_ratio: 0.25       # Reject scenes with > 25% missing data
+  min_valid_pixel_value: 0
+  max_valid_pixel_value: 10000  # Based on 12-bit/16-bit DN values of LISS-IV

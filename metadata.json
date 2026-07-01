@@ -1,0 +1,6 @@
+{
+  "name": "Generative AI Cloud Removal Framework",
+  "description": "An automated cloud removal and surface reconstruction framework for LISS-IV satellite imagery using GANs, Diffusion Models, and Vision Transformers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
